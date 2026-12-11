@@ -54,6 +54,12 @@ terraform_binaries:
 env_config_mapping:
   AWS_ACCESS_KEY_ID: aws.access_key_id
   AWS_SECRET_ACCESS_KEY: aws.secret_access_key
+  TENANCY_LIVE_ENABLED: tenancy.live_enabled
+  TENANCY_OWNER_REFERENCE: tenancy.owner
+  TENANCY_APPROVAL_REFERENCE: tenancy.approval_reference
+  AWS_TENANCY_ACCOUNT_CONTACT_REFERENCE: tenancy.contact_email
+  AWS_TENANCY_ORGANIZATIONAL_UNIT_ID: tenancy.parent_ou
+  AWS_TENANCY_MANAGEMENT_ACCOUNT_ID: tenancy.management_account_id
 service_definitions:
 - aws-mysql.yml
 - aws-redis.yml
@@ -64,7 +70,4 @@ service_definitions:
 - aws-aurora-mysql.yml
 - aws-mssql.yml
 - aws-sqs.yml
-
-
-
-
+- aws-account.yml
