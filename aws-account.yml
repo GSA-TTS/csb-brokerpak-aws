@@ -1,0 +1,53 @@
+---
+version: 1
+name: csb-aws-account
+id: 3e06a70e-44e5-4a56-81cc-1d8cfb9d39ab
+description: Draft governed AWS account vending; disabled by default, automatic destroy prohibited.
+display_name: Governed AWS Account (Draft)
+image_url: file://service-images/csb.png
+documentation_url: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_create.html
+support_url: https://aws.amazon.com/contact-us/
+provider_display_name: AWS
+tags: [aws, account, draft]
+plan_updateable: false
+plans:
+- name: governed-sandbox
+  id: 108cf431-7dc7-48ab-bd03-00f55a4d9d0e
+  display_name: Governed Sandbox (Draft)
+  description: Operator-approved account retained until separate teardown review; no automatic TTL closure.
+provision:
+  plan_inputs: []
+  user_inputs:
+  - field_name: account_name
+    type: string
+    details: Immutable account display name.
+    default: gsa-tts-sandbox
+    prohibit_update: true
+  computed_inputs:
+  - {name: contact_email, type: string, default: '${config("tenancy.contact_email")}', overwrite: true}
+  - {name: parent_ou, type: string, default: '${config("tenancy.parent_ou")}', overwrite: true}
+  - {name: management_account_id, type: string, default: '${config("tenancy.management_account_id")}', overwrite: true}
+  - {name: owner, type: string, default: '${config("tenancy.owner")}', overwrite: true}
+  - {name: approval_reference, type: string, default: '${config("tenancy.approval_reference")}', overwrite: true}
+  - {name: live_enabled, type: string, default: '${config("tenancy.live_enabled")}', overwrite: true}
+  - {name: labels, type: object, default: '${json.marshal(request.default_labels)}', overwrite: true}
+  template_refs:
+    main: terraform/account/provision/main.tf
+    variables: terraform/account/provision/variables.tf
+    provider: terraform/account/provision/provider.tf
+    versions: terraform/account/provision/versions.tf
+    outputs: terraform/account/provision/outputs.tf
+  outputs:
+  - {field_name: account_id, type: string, details: Created account ID.}
+  - {field_name: account_name, type: string, details: Account display name.}
+  - {field_name: parent_ou, type: string, details: Approved OU.}
+  - {field_name: lifecycle_policy, type: string, details: Operator retention policy.}
+bind:
+  plan_inputs: []
+  user_inputs: []
+  computed_inputs: []
+  template: |
+    terraform {
+      required_version = ">= 1.11.8"
+    }
+  outputs: []
